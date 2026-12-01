@@ -1,41 +1,58 @@
-# AGY Prompt Compiler (`agy-prompt-compiler`)
+<p align="center">
+  <img src="./assets/logo.svg" width="84" height="84" alt="AGY Prompt Compiler logo" />
+</p>
 
-面向 **Google Antigravity (AGY)** 的上下文感知提示词编译器插件：**补盲优先 · 拒绝八股模板 · 零额外 API Key**。
+<h1 align="center">AGY Prompt Compiler</h1>
 
-将口语化、模糊的原始想法，编译为边界清晰、防幻觉、可直接交付给 LLM / Coding Agent 一次做对的高质量指令——既支持**纯粹外发润色（`/prompt`）**，也支持**结合当前代码仓库实景补盲、一轮确认后直接执行（`/prompt-run`）**。
+<p align="center">
+  Context-aware prompt compiler plugin for <strong>Google Antigravity (AGY)</strong>.<br />
+  Blind-spot filling over boilerplate templates · Zero extra API keys.
+</p>
 
----
-
-## 为什么做这个插件？
-
-传统的提示词优化工具大多停留在两个痛点上：
-1. **八股模板化**：无论多简单的需求，都硬套“角色 → 背景 → 目标 → 步骤 → 输出格式 → 自检清单”，篇幅冗长、稀释真正关键的约束。
-2. **上下文盲区与工作流割裂**：网页工具看不到你的本地项目代码，只能吐出一堆 `<TODO>` 占位符，优化完还得手动修改、复制、粘贴回 Agent。
-
-`agy-prompt-compiler` 针对 Antigravity 的原生能力做了重构：
-- **补盲优先，拒绝八股**：通过 **5 级冲突仲裁**（意图不变 > 显式约束 > 不幻觉 > 关键补盲 > 自然表达）与**克制比例改写**（允许零改，小需求绝不膨胀），把精力花在“不补就会做偏”的关键边界与可验证验收标准上。
-- **双模式清晰分离**：想纯粹改写拿去别处用，和想在当前项目里优化后直接开干，由两个独立斜杠命令分别承接，互不干扰。
-- **隔离只读子代理**：`/prompt` 通过独立的只读子代理 `prompt-polisher` 运行，既不受当前长对话历史污染，也从工具权限层彻底杜绝误改文件或误执行任务。
-- **实景补盲 + 原生门控**：`/prompt-run` 先做 1–3 次轻量只读仓库勘察，自动填入真实技术栈、文件路径与测试命令；仅对代码无法推断的关键架构/产品分歧弹一轮选择题，再生成带 **Proceed** 按钮的确认卡，确认后原地执行。
-- **普通任务零打扰**：路由规则极轻量，日常问答、明确指令、小 Bug 修复完全不触发、不浪费上下文。
-- **复用 AGY 原生模型**：无需配置额外第三方 API Key（BYOK）。
+<p align="center">
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
 ---
 
-## 核心功能对比
+Turn rough, underspecified ideas into crisp, anti-hallucination, execution-ready prompts for LLMs and coding agents.
 
-| 命令 / 模式 | 适用场景 | 是否读取项目代码 | 是否执行任务 | 输出形态 |
+`agy-prompt-compiler` supports two distinct workflows inside Antigravity:
+- **`/prompt`** — Pure outbound prompt polishing in an isolated read-only subagent (**never executes the task**).
+- **`/prompt-run`** — Repository-grounded compilation that inspects your open workspace, resolves genuine product/architecture forks in one round, and hands you a confirmable execution brief (**Proceed** button) before touching code.
+
+---
+
+## Why This Plugin?
+
+Most prompt optimizers break down in two ways:
+1. **Boilerplate bloat**: They wrap even a two-line request in a rigid *"Role → Context → Goal → Steps → Constraints → Output Format → Self-Check"* template, burying real requirements under filler.
+2. **Context blindness & copy-paste friction**: Web-based prompt tools cannot see your codebase, so they emit `<TODO>` placeholders everywhere and force you to edit, copy, and paste back into your agent.
+
+`agy-prompt-compiler` is built natively around Antigravity's architecture:
+- **Blind-spot filling first**: Uses a **5-tier conflict arbitration order** (*Intent Fidelity > Explicit Constraints > Zero Hallucination > High-Leverage Blind Spots > Natural Prose*) and proportional restraint (zero-edit allowed; trivial tasks never get over-engineered).
+- **Clean dual-mode separation**: Outbound prompt polishing (`/prompt`) and in-workspace compile-then-execute (`/prompt-run`) live in separate slash commands so they never collide.
+- **Isolated read-only subagent**: `/prompt` delegates to `prompt-polisher` (`tools: [read_file]`), keeping rewrites unpolluted by main-chat history and mechanically unable to edit files or run shell commands.
+- **Workspace grounding + human-in-the-loop gate**: `/prompt-run` runs 1–3 lightweight read-only checks to fill in real file paths, tech stack, and test commands; surfaces only uninferable forks via native `ask_question` cards; and stops at a confirmable `compiled_prompt.md` Artifact (`RequestFeedback: true`) until you click **Proceed**.
+- **Zero noise on routine work**: The lightweight routing rule (`rules/AGENTS.md`) leaves clear tasks, quick fixes, and everyday Q&A completely untouched.
+- **No BYOK required**: Reuses your active Antigravity model directly.
+
+---
+
+## Modes at a Glance
+
+| Command | Best For | Reads Workspace? | Executes Task? | Output |
 | :--- | :--- | :--- | :--- | :--- |
-| **`/prompt`** 纯净外发模式 | 优化一段提示词，准备复制到别的模型、新会话或写进 System Prompt | 否（除非显式 `@` 指定文件） | **绝不执行**（只读隔离代理） | 第一行直接输出正文，无客套、无外层代码围栏，一键复制 |
-| **`/prompt-run`** 实景编译执行 | 在当前打开的仓库里提出模糊或高改动半径需求，先对齐再动手 | 是（1–3 次轻量只读勘察） | **审阅确认后执行** | 必要时弹选择题 → 生成带 **Proceed** 按钮的 `compiled_prompt.md` 确认卡 |
+| **`/prompt`** *(Compile-Only)* | Polishing a prompt to copy into another model, new session, or system prompt | No *(unless you explicitly `@`-reference a file)* | **Never** *(read-only isolated subagent)* | Copy-ready prompt starting on line 1 (no preamble, no outer code fence) |
+| **`/prompt-run`** *(Ground → Confirm → Run)* | Clarifying a vague or high-blast-radius task against your current repository before coding | Yes *(1–3 fast read-only checks)* | **Only after you approve** | Optional 1-round `ask_question` → `compiled_prompt.md` Artifact with **Proceed** button |
 
 ---
 
-## 快速安装
+## Installation
 
-### 方式一：安装为本机全局插件（推荐，所有项目通用）
+### Option 1: Global Plugin (Recommended — Available Across All Workspaces)
 
-将本仓库克隆到 Antigravity 全局插件目录：
+Clone this repository into Antigravity's global plugins directory:
 
 ```bash
 # macOS / Linux
@@ -45,95 +62,94 @@ git clone https://github.com/<your-username>/agy-prompt-compiler.git ~/.gemini/c
 git clone https://github.com/<your-username>/agy-prompt-compiler.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-compiler"
 ```
 
-或者在本地克隆后使用 `agy` CLI 安装：
+Or clone anywhere and install via the Antigravity CLI:
 
 ```bash
 git clone https://github.com/<your-username>/agy-prompt-compiler.git
 agy plugin install ./agy-prompt-compiler
 ```
 
-安装完成后插件会自动加载，在 AGY 左侧 **Skills & Customizations** 面板中可以看到 **AGY Prompt Compiler** 并随时一键启停。
+Once installed, **AGY Prompt Compiler** loads automatically and can be toggled on/off anytime from Antigravity's **Skills & Customizations** panel.
 
-### 方式二：作为团队项目级插件（随仓库 Git 共享）
+### Option 2: Workspace-Scoped Plugin (Shared via Team Git Repo)
 
-将本目录内容复制到目标项目的 `.agents/plugins/agy-prompt-compiler/` 下即可仅对该仓库生效。
-
----
-
-## 使用示例
-
-### 1. 纯净优化提示词（只改写，不执行）
-
-在聊天框输入：
-
-```text
-/prompt 帮我写一个 Python 脚本，抓取指定网页的文章标题和正文，清洗后保存为 Markdown 文件
-```
-
-插件会调用隔离只读子代理 `prompt-polisher`，直接从第一行输出补齐了抓取策略、正文提取清洗、边界错误处理、文件命名与验收标准的干净 Prompt，不会在本地创建或修改任何文件。
-
-也可以直接用自然语言触发：
-> “帮我优化一下这段提示词，我要发给其他 AI 用（只改写不执行）：……”
-
-### 2. 结合当前仓库补盲、确认后直接执行
-
-在打开任意项目工作区时输入：
-
-```text
-/prompt-run 把现有的注册长表单拆分为多步向导，支持草稿自动保存和字段实时校验
-```
-
-执行流程：
-1. **轻量勘察**：读取 `package.json` / 项目目录 / 相关组件，锁定真实框架、文件路径与测试命令。
-2. **一轮拍板**（按需）：仅针对代码里无法判断的决策（例如草稿存 `localStorage` 还是服务端）弹出带 `(Recommended)` 推荐项的选择题。
-3. **停下确认**：生成精炼的可执行规格 Artifact（`compiled_prompt.md`），包含真实文件路径、显式 Non-Goals（禁止改动范围）与验证命令。
-4. **原地开干**：你审阅无误（或微调几句）后点击 **Proceed**，AGY 按确认后的规格直接落地并跑通验收命令。
+Copy this directory into `.agents/plugins/agy-prompt-compiler/` inside your target repository to enable it exclusively for that project.
 
 ---
 
-## 目录结构
+## Usage Examples
+
+### 1. Outbound Prompt Polishing (Rewrite Only, Zero Execution)
+
+```text
+/prompt Write a Python script to scrape an article's title and main body from a given URL, clean the content, and save it as Markdown.
+```
+
+`prompt-polisher` returns a clean, copy-ready prompt starting on line 1—filling in real blind spots such as fetch/timeout handling, boilerplate stripping, asset/link handling, filename sanitization, and verifiable checks—without creating or editing any files.
+
+You can also invoke it in natural language:
+> "Polish this prompt for another AI (do not execute it): ..."
+
+### 2. Workspace-Grounded Compilation & Confirmed Execution
+
+Inside any open project workspace:
+
+```text
+/prompt-run Refactor our long registration form into a multi-step wizard with draft autosave and real-time field validation.
+```
+
+Workflow:
+1. **Lightweight Grounding**: Inspects `package.json` / project layout / relevant form files to anchor on real frameworks, file paths, and test/build commands.
+2. **One-Round Decision Gate** *(only if needed)*: Prompts you with 1–3 concise multiple-choice questions for forks the codebase cannot answer (e.g., `localStorage` vs. backend draft persistence).
+3. **Confirmable Brief**: Writes a concise `compiled_prompt.md` Artifact embedding verified file paths, explicit **Non-Goals**, edge cases, and exact verification commands.
+4. **Execute on Approval**: Click **Proceed** (or share adjustments) to implement directly against that brief and run the verification suite.
+
+---
+
+## Directory Structure
 
 ```text
 agy-prompt-compiler/
-├── plugin.json                                 # AGY 插件清单（名称、图标、快捷提示）
+├── plugin.json                                 # AGY plugin manifest (metadata, logo, starter prompts)
 ├── assets/
-│   └── logo.svg                                # 128x128 矢量图标（适配深色/浅色主题）
+│   └── logo.svg                                # 128x128 square SVG icon (dark/light theme ready)
 ├── rules/
-│   └── AGENTS.md                               # 超轻触发边界规则（常规任务零打扰）
+│   └── AGENTS.md                               # Minimal trigger boundaries (zero disturbance on normal tasks)
 ├── agents/
-│   └── prompt-polisher.md                      # 隔离只读子代理（tools: [read_file]）
+│   └── prompt-polisher.md                      # Isolated read-only subagent (tools: [read_file])
 ├── skills/
 │   ├── prompt/
-│   │   └── SKILL.md                            # /prompt 纯净外发编译技能
+│   │   └── SKILL.md                            # /prompt — pure compile-only workflow
 │   └── prompt-run/
-│       ├── SKILL.md                            # /prompt-run 实景编译与确认执行技能
+│       ├── SKILL.md                            # /prompt-run — grounded compile + confirm + execute workflow
 │       └── references/
-│           └── domain-blindspots.md            # 按需加载的分领域补盲速查手册
+│           └── domain-blindspots.md            # On-demand domain blind-spot reference
 ├── LICENSE
-└── README.md
+├── README.md                                   # English documentation (default)
+└── README.zh-CN.md                             # Simplified Chinese documentation
 ```
 
 ---
 
-## 校验与二次定制
+## Validation & Customization
 
-### 插件合规校验
+### Strict Plugin Validation
 
-在仓库根目录运行 Antigravity 官方校验命令，确保清单、Skill、Agent 与 Rule 均无告警：
+Run the official Antigravity validator from the repository root to verify the manifest, skills, subagent, and rules pass with zero warnings:
 
 ```bash
 agy plugin validate . --strict
 ```
 
-### 按团队习惯定制
-- **扩展行业补盲项**：编辑 `skills/prompt-run/references/domain-blindspots.md`，加入团队专属的架构、安全或发布核查点（渐进式披露，按需读取，不占常驻上下文）。
-- **只想要纯优化器（不要 `/prompt-run`）**：删除 `skills/prompt-run/` 目录，并移除 `rules/AGENTS.md` 中的 `/prompt-run` 对应条目即可。
+### Tailoring to Your Team
+- **Extend domain blind spots**: Edit `skills/prompt-run/references/domain-blindspots.md` with your team's architecture, security, or release guardrails (loaded progressively only when relevant).
+- **Keep `/prompt` only (no `/prompt-run`)**: Delete `skills/prompt-run/` and remove the `/prompt-run` bullets from `rules/AGENTS.md`.
 
 ---
 
-## 致谢与灵感
+## Inspiration
 
-本项目的“补盲优先、拒绝八股、反幻觉实体约束与硬性输出契约”设计思路受社区提示词优化实践启发，并围绕 Google Antigravity 的 Skill / Subagent / Artifact / Workspace 上下文能力进行了全新原生重构。
+Inspired by blind-spot-first, anti-boilerplate prompt engineering practices, redesigned natively around Google Antigravity's Skills, isolated Subagents, Workspace context, `ask_question`, and confirmable Artifacts.
 
 ## License
 
