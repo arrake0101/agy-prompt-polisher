@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./assets/logo.svg" width="84" height="84" alt="AGY Prompt Compiler logo" />
+  <img src="./assets/logo.svg" width="84" height="84" alt="AGY Prompt Polisher logo" />
 </p>
 
-<h1 align="center">AGY Prompt Compiler</h1>
+<h1 align="center">AGY Prompt Polisher</h1>
 
 <p align="center">
-  面向 <strong>Google Antigravity (AGY)</strong> 的上下文感知提示词编译器插件。<br />
+  面向 <strong>Google Antigravity (AGY)</strong> 的上下文感知提示词优化与编译插件。<br />
   补盲优先 · 拒绝八股模板 · 零额外 API Key
 </p>
 
@@ -17,7 +17,7 @@
 
 将口语化、模糊的原始想法，编译为边界清晰、防幻觉、可直接交付给 LLM / Coding Agent 一次做对的高质量指令。
 
-`agy-prompt-compiler` 在 Antigravity 内提供两种互不干扰的工作流：
+`agy-prompt-polisher` 在 Antigravity 内提供两种互不干扰的工作流：
 - **`/prompt`** — 纯净外发润色模式：经由独立只读子代理改写，第一行直接输出可复制正文（**绝不执行任务**）。
 - **`/prompt-run`** — 实景编译执行模式：先轻量勘察当前代码仓库、一轮拍板关键分歧，再输出带 **Proceed** 按钮的确认卡，等你确认后原地执行。
 
@@ -29,7 +29,7 @@
 1. **八股模板化**：无论多简单的需求，都硬套“角色 → 背景 → 目标 → 步骤 → 约束 → 输出格式 → 自检清单”，篇幅冗长、稀释真正关键的约束。
 2. **上下文盲区与工作流割裂**：网页工具看不到你的本地项目代码，只能吐出一堆 `<TODO>` 占位符，优化完还得手动修改、复制、粘贴回 Agent。
 
-`agy-prompt-compiler` 针对 Antigravity 的原生能力做了重构：
+`agy-prompt-polisher` 针对 Antigravity 的原生能力做了重构：
 - **补盲优先，拒绝八股**：通过 **5 级冲突仲裁**（意图不变 > 显式约束 > 不幻觉 > 关键补盲 > 自然表达）与**克制比例改写**（允许零改，小需求绝不膨胀），把精力花在“不补就会做偏”的关键边界与可验证验收标准上。
 - **双模式清晰分离**：想纯粹改写拿去别处用（`/prompt`），和想在当前项目里优化后直接开干（`/prompt-run`），由两个独立斜杠命令分别承接，互不干扰。
 - **隔离只读子代理**：`/prompt` 通过独立的只读子代理 `prompt-polisher`（`tools: [read_file]`）运行，既不受当前长对话历史污染，也从工具权限层彻底杜绝误改文件或误执行任务。
@@ -56,24 +56,24 @@
 
 ```bash
 # macOS / Linux
-git clone https://github.com/arrake0101/prompt-polisher.git ~/.gemini/config/plugins/agy-prompt-compiler
+git clone https://github.com/arrake0101/agy-prompt-polisher.git ~/.gemini/config/plugins/agy-prompt-polisher
 
 # Windows (PowerShell)
-git clone https://github.com/arrake0101/prompt-polisher.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-compiler"
+git clone https://github.com/arrake0101/agy-prompt-polisher.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-polisher"
 ```
 
 或者在本地克隆后使用 `agy` CLI 安装：
 
 ```bash
-git clone https://github.com/arrake0101/prompt-polisher.git
-agy plugin install ./prompt-polisher
+git clone https://github.com/arrake0101/agy-prompt-polisher.git
+agy plugin install ./agy-prompt-polisher
 ```
 
-安装完成后插件会自动加载，在 AGY 左侧 **Skills & Customizations** 面板中可以看到 **AGY Prompt Compiler** 并随时一键启停。
+安装完成后插件会自动加载，在 AGY 左侧 **Skills & Customizations** 面板中可以看到 **AGY Prompt Polisher** 并随时一键启停。
 
 ### 方式二：作为团队项目级插件（随仓库 Git 共享）
 
-将本目录内容复制到目标项目的 `.agents/plugins/agy-prompt-compiler/` 下即可仅对该仓库生效。
+将本目录内容复制到目标项目的 `.agents/plugins/agy-prompt-polisher/` 下即可仅对该仓库生效。
 
 ---
 
@@ -111,7 +111,7 @@ agy plugin install ./prompt-polisher
 ## 目录结构
 
 ```text
-agy-prompt-compiler/
+agy-prompt-polisher/
 ├── plugin.json                                 # AGY 插件清单（名称、图标、快捷提示）
 ├── assets/
 │   └── logo.svg                                # 128x128 矢量图标（适配深色/浅色主题）

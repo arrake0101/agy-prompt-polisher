@@ -1,11 +1,11 @@
 {
-  "name": "agy-prompt-compiler",
-  "displayName": "AGY Prompt Compiler",
+  "name": "agy-prompt-polisher",
+  "displayName": "AGY Prompt Polisher",
   "version": "1.0.0",
   "author": "arrake",
-  "homepage": "https://github.com/arrake0101/prompt-polisher",
-  "repository": "https://github.com/arrake0101/prompt-polisher",
-  "description": "Context-aware prompt compiler plugin for Antigravity (AGY): polish rough drafts into copy-ready prompts (/prompt) or ground vague workspace tasks in real repo context before execution (/prompt-run).",
+  "homepage": "https://github.com/arrake0101/agy-prompt-polisher",
+  "repository": "https://github.com/arrake0101/agy-prompt-polisher",
+  "description": "Context-aware prompt polisher and compiler plugin for Antigravity (AGY): polish rough drafts into copy-ready prompts (/prompt) or ground vague workspace tasks in real repo context before execution (/prompt-run).",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "/prompt 帮我写一个 Python 脚本，抓取指定网页的文章正文并清洗保存为 Markdown",

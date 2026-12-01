@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./assets/logo.svg" width="84" height="84" alt="AGY Prompt Compiler logo" />
+  <img src="./assets/logo.svg" width="84" height="84" alt="AGY Prompt Polisher logo" />
 </p>
 
-<h1 align="center">AGY Prompt Compiler</h1>
+<h1 align="center">AGY Prompt Polisher</h1>
 
 <p align="center">
-  Context-aware prompt compiler plugin for <strong>Google Antigravity (AGY)</strong>.<br />
+  Context-aware prompt polisher &amp; compiler plugin for <strong>Google Antigravity (AGY)</strong>.<br />
   Blind-spot filling over boilerplate templates · Zero extra API keys.
 </p>
 
@@ -17,7 +17,7 @@
 
 Turn rough, underspecified ideas into crisp, anti-hallucination, execution-ready prompts for LLMs and coding agents.
 
-`agy-prompt-compiler` supports two distinct workflows inside Antigravity:
+`agy-prompt-polisher` supports two distinct workflows inside Antigravity:
 - **`/prompt`** — Pure outbound prompt polishing in an isolated read-only subagent (**never executes the task**).
 - **`/prompt-run`** — Repository-grounded compilation that inspects your open workspace, resolves genuine product/architecture forks in one round, and hands you a confirmable execution brief (**Proceed** button) before touching code.
 
@@ -29,7 +29,7 @@ Most prompt optimizers break down in two ways:
 1. **Boilerplate bloat**: They wrap even a two-line request in a rigid *"Role → Context → Goal → Steps → Constraints → Output Format → Self-Check"* template, burying real requirements under filler.
 2. **Context blindness & copy-paste friction**: Web-based prompt tools cannot see your codebase, so they emit `<TODO>` placeholders everywhere and force you to edit, copy, and paste back into your agent.
 
-`agy-prompt-compiler` is built natively around Antigravity's architecture:
+`agy-prompt-polisher` is built natively around Antigravity's architecture:
 - **Blind-spot filling first**: Uses a **5-tier conflict arbitration order** (*Intent Fidelity > Explicit Constraints > Zero Hallucination > High-Leverage Blind Spots > Natural Prose*) and proportional restraint (zero-edit allowed; trivial tasks never get over-engineered).
 - **Clean dual-mode separation**: Outbound prompt polishing (`/prompt`) and in-workspace compile-then-execute (`/prompt-run`) live in separate slash commands so they never collide.
 - **Isolated read-only subagent**: `/prompt` delegates to `prompt-polisher` (`tools: [read_file]`), keeping rewrites unpolluted by main-chat history and mechanically unable to edit files or run shell commands.
@@ -56,24 +56,24 @@ Clone this repository into Antigravity's global plugins directory:
 
 ```bash
 # macOS / Linux
-git clone https://github.com/arrake0101/prompt-polisher.git ~/.gemini/config/plugins/agy-prompt-compiler
+git clone https://github.com/arrake0101/agy-prompt-polisher.git ~/.gemini/config/plugins/agy-prompt-polisher
 
 # Windows (PowerShell)
-git clone https://github.com/arrake0101/prompt-polisher.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-compiler"
+git clone https://github.com/arrake0101/agy-prompt-polisher.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-polisher"
 ```
 
 Or clone anywhere and install via the Antigravity CLI:
 
 ```bash
-git clone https://github.com/arrake0101/prompt-polisher.git
-agy plugin install ./prompt-polisher
+git clone https://github.com/arrake0101/agy-prompt-polisher.git
+agy plugin install ./agy-prompt-polisher
 ```
 
-Once installed, **AGY Prompt Compiler** loads automatically and can be toggled on/off anytime from Antigravity's **Skills & Customizations** panel.
+Once installed, **AGY Prompt Polisher** loads automatically and can be toggled on/off anytime from Antigravity's **Skills & Customizations** panel.
 
 ### Option 2: Workspace-Scoped Plugin (Shared via Team Git Repo)
 
-Copy this directory into `.agents/plugins/agy-prompt-compiler/` inside your target repository to enable it exclusively for that project.
+Copy this directory into `.agents/plugins/agy-prompt-polisher/` inside your target repository to enable it exclusively for that project.
 
 ---
 
@@ -109,7 +109,7 @@ Workflow:
 ## Directory Structure
 
 ```text
-agy-prompt-compiler/
+agy-prompt-polisher/
 ├── plugin.json                                 # AGY plugin manifest (metadata, logo, starter prompts)
 ├── assets/
 │   └── logo.svg                                # 128x128 square SVG icon (dark/light theme ready)
