@@ -5,7 +5,7 @@
   "author": "arrake",
   "homepage": "https://github.com/arrake0101/agy-prompt-polisher",
   "repository": "https://github.com/arrake0101/agy-prompt-polisher",
-  "description": "Context-aware prompt polisher and compiler plugin for Antigravity (AGY): polish rough drafts into copy-ready prompts (/prompt) or ground vague workspace tasks in real repo context before execution (/prompt-run).",
+  "description": "面向 Google Antigravity (AGY) 的上下文感知提示词优化与编译插件：支持纯净外发润色（/prompt）与结合仓库实景补盲确认后执行（/prompt-run）。",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "/prompt 帮我写一个 Python 脚本，抓取指定网页的文章正文并清洗保存为 Markdown",

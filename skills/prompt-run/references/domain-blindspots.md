@@ -1,35 +1,35 @@
-# Domain Blind-Spot Reference (On-Demand)
+# 分领域高杠杆补盲速查手册（按需读取）
 
-Use selectively — add **only** items that prevent concrete failure or rework for the current task. Never dump an entire checklist into a prompt.
+仅选择性采用——只补充**能直接避免当前任务做偏或返工**的条目，严禁把整份清单机械塞进提示词。
 
-## Backend / API / Data
-- **Interface contract**: Backward compatibility for existing callers, status codes, error shape, pagination/filtering semantics.
-- **Safety & resilience**: Auth/permission boundary, input validation, idempotency, timeouts/retries, transaction or concurrency boundaries.
-- **Data changes**: Schema migration reversibility, nullability/default values for existing rows, zero-downtime constraints.
-- **Verification**: Unit + integration test commands covering happy path, invalid input, and failure modes.
+## 后端 / API / 数据层
+- **接口契约**：对既有调用方的向后兼容性、HTTP 状态码、错误结构、分页与筛选语义。
+- **安全与韧性**：鉴权与权限边界、入参校验、幂等性、超时与重试策略、事务或并发竞态处理。
+- **数据变更**：Schema 迁移的可回滚性、存量数据空值/默认值兼容、零停机变更约束。
+- **验收标准**：覆盖正常路径、非法输入与异常失败场景的单测/集成测试命令。
 
-## Frontend / UI / Interaction
-- **Visual continuity**: Reuse existing design tokens, component primitives, layout patterns, and state management already in the repo.
-- **Interaction states**: Loading, empty, error, disabled, optimistic/rollback, and draft persistence where relevant.
-- **Validation & edge inputs**: Client vs server validation timing, long strings/overflow, keyboard/focus handling, responsive breakpoints.
-- **Verification**: Build/typecheck commands plus live browser verification on desktop/mobile viewports when layout or interaction changes.
+## 前端 / UI / 交互
+- **视觉连续性**：复用仓库既有的设计令牌（tokens）、基础组件库、布局规范与状态管理方案。
+- **完整交互态**：加载中（loading）、空态（empty）、报错态（error）、禁用态（disabled）、乐观更新与失败回滚、草稿持久化。
+- **输入与可用性**：前后端校验时机、长文本/溢出、键盘导航与焦点管理、移动端/桌面端响应式断点。
+- **验收标准**：构建与类型检查命令；涉及布局或交互改动时，在浏览器中按多视口实测验证。
 
-## Debugging / Performance / Incident
-- **Evidence before patch**: Reproduce first or collect concrete logs, stack traces, metrics, or failing test before editing code.
-- **Root cause vs symptom**: Identify and fix the underlying cause rather than swallowing errors or adding blind retries.
-- **Blast radius**: Avoid unrelated refactors inside a hotfix; add a targeted regression test that fails before the fix and passes after.
+## 故障排查 / 性能调优 / Bug 修复
+- **先证后改**：改代码前先复现问题，或拿到具体日志、调用栈、指标或失败用例作为基线证据。
+- **治本而非掩盖**：定位并修复根因，禁止盲目吞错或靠加无脑重试掩盖故障。
+- **控制改动半径**：热修不顺手重构无关代码；补一条“修复前必挂、修复后必过”的回归测试。
 
-## Refactoring / Migration
-- **Behavioral invariance**: State explicitly what external behavior, public APIs, and outputs must remain bit-for-bit or contract-equivalent.
-- **Strict Non-Goals**: Name adjacent files, schemas, or modules that are explicitly out of scope.
-- **Verification**: Full existing test suite + typecheck/build green, plus diff review for unintended behavioral drift.
+## 重构 / 架构迁移
+- **外部行为等价**：明确哪些对外接口、返回值与边界行为必须保持严格一致。
+- **严格 Non-Goals**：点名本次禁止触碰的相邻模块、数据表或公共契约。
+- **验收标准**：全量既有测试与类型检查/构建全绿，并核对 diff 确认无意外行为漂移。
 
-## Agent / Prompt / Workflow Design
-- **Execution boundary**: Read-only vs write authority, approval gates, tool allowlist, and loop stop conditions.
-- **Output contract**: Exact schema/format, zero-wrapper rules if machine-parsed or copy-ready, language preservation.
-- **Eval coverage**: Happy path, ambiguous input, trivial/no-op input, and adversarial/contradictory input.
+## Agent / 提示词 / 工作流设计
+- **执行权限边界**：只读与写入权限隔离、人工确认门控、工具白名单及循环终止条件。
+- **输出契约**：明确结构/格式要求、机器解析或一键复制时的零包裹规范、语言与术语保留策略。
+- **评测覆盖**：常规用例、模糊输入、极简/零改输入，以及矛盾或边界对抗输入。
 
-## Non-Technical (Writing / Research / Product / Pricing)
-- **Reader & decision**: Who reads this and what concrete decision or action it must enable.
-- **Voice & structure**: Tone, length ceiling, logical progression, evidence/citation expectations.
-- **Anti-patterns**: Generic filler, unsupported numbers, or hedging without a clear recommendation.
+## 非技术类（写作 / 研究 / 产品 / 定价）
+- **读者与决策目标**：明确谁看这份产出、看完后要支持什么具体决策或行动。
+- **视角与结构**：语气定位、篇幅上限、逻辑推进方式、论据与数据溯源标准。
+- **避坑约束**：禁止空洞套话、禁止拍脑袋编造数字、禁止只罗列优缺点却不给明确建议。

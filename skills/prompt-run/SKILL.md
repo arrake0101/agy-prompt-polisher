@@ -1,70 +1,68 @@
 ---
 name: prompt-run
 description: >-
-  Ground a vague or complex workspace request in real repository context, resolve
-  critical product/architecture ambiguities in one round, and produce a confirmable
-  executable prompt artifact before making changes. Use when the user invokes /prompt-run
-  or asks to optimize/clarify a task against the current project before implementing it.
+  结合当前代码仓库实景将模糊或复杂的开发需求编译为清晰可执行的规格，一轮拍板关键产品/架构分歧，
+  并在改动代码前输出可确认的 Artifact 指令卡。当用户输入 /prompt-run，或要求先结合当前项目补盲优化需求、确认后再动手实现时使用。
 ---
 
-# Grounded Prompt Compiler & Executor (`/prompt-run`)
+# 实景提示词编译器与执行器（`/prompt-run`）
 
-Upgrade a vague or complex task into a repository-grounded, unambiguous execution brief, confirm it with the user, and then execute it end-to-end.
+将模糊或高改动半径的开发需求升级为锚定当前代码仓库、无歧义的可执行规格，经用户审阅确认后再端到端落地。
 
-## When to Skip Heavy Ceremony
-- If the request is already small, crystal-clear, and low-risk (e.g., a trivial single-file tweak with zero ambiguity), do not bloat it: briefly confirm scope in 1–2 lines or execute directly.
+## 何时跳过重仪式
+- 若需求本身很小、清晰明确且改动风险低（例如无歧义的单文件微调），不要画蛇添足做长篇编译：用 1–2 行确认范围或直接执行即可。
 
-## 4-Stage Workflow
+## 四阶段闭环流程
 
-### Stage 1: Lightweight Read-Only Grounding
-Before rewriting, replace guesswork with real repository facts (capped at **1–3 fast read-only checks**, no exhaustive scans):
-1. Inspect workspace root structure and primary manifest/config files (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `AGENTS.md`, `GEMINI.md`, etc.) as relevant.
-2. Read any files the user explicitly `@`-mentioned or that obviously anchor the target area.
-3. Extract verified facts:
-   - Actual language, framework, package manager, and key libraries
-   - Real file paths and existing modules/patterns to reuse
-   - Real verification commands (test, lint, typecheck, build)
+### 阶段 1：轻量只读仓库勘察
+先用仓库真实信息替代盲猜（严格控制在 **1–3 次快速只读查看**，不做全库地毯式扫描）：
+1. 按需查看工作区根目录结构与核心配置/规范文件（如 `package.json`、`pyproject.toml`、`go.mod`、`Cargo.toml`、`AGENTS.md`、`GEMINI.md` 等）。
+2. 读取用户显式 `@` 提及的文件，或明显对应目标功能的入口文件。
+3. 提炼已验证的事实：
+   - 真实编程语言、框架、包管理器与关键依赖
+   - 真实文件路径与可直接复用的现有模块/组件/约定
+   - 真实可执行的验证命令（单测、Lint、类型检查、构建脚本）
 
-*(If no workspace is active or the task is non-code, skip repo grounding and proceed directly to Stage 2.)*
+*（若当前未打开工作区或任务属于非代码类需求，跳过仓库勘察，直接进入阶段 2。）*
 
-### Stage 2: Blind-Spot Compilation & Decision Gate
-Read [references/domain-blindspots.md](./references/domain-blindspots.md) when the task touches a specialized domain and you want a compact checklist of high-leverage blind spots.
+### 阶段 2：补盲编译与一轮决策门控
+当任务涉及特定专业领域时，按需阅读 [references/domain-blindspots.md](./references/domain-blindspots.md) 获取高杠杆补盲清单。
 
-Apply the **5-tier arbitration priority**:
-1. **Intent Fidelity** — Keep the user's goal and scope intact.
-2. **Explicit Constraint Supremacy** — Honor all stated constraints and exclusions.
-3. **Grounded Truth (Zero Hallucination)** — Use verified repo facts from Stage 1; never fabricate paths, symbols, APIs, CLI flags, or versions. Never emit `<TODO>` for facts that already exist in the workspace.
-4. **AGY-Native Blind-Spot Filling**:
-   - **Codebase baseline**: Anchor edits on reading/reusing existing utilities, components, and patterns first.
-   - **Explicit Non-Goals**: State what must NOT be modified or refactored to prevent scope creep.
-   - **Edge cases & failure boundaries**: Only the ones that materially cause bugs or rework.
-   - **Executable verification criteria**: Concrete commands (`pytest`, `npm test`, `go test`, build/typecheck) or browser/manual checks that prove completion.
-5. **Natural, Non-Formulaic Prose** — Write a crisp engineering brief, not an 8-part boilerplate template or a separate "self-check checklist".
+严格按 **5 级冲突仲裁顺序** 组织需求规格：
+1. **意图不变** — 忠实保留用户目标与边界。
+2. **显式约束最高** — 完整遵从用户指定的技术选型、风格与排除项。
+3. **实景真实（零幻觉）** — 使用阶段 1 核验过的仓库事实；绝不编造文件路径、符号名、API、CLI 参数或版本号；**仓库里已经能查到的事实直接填实，绝不偷懒留 `<TODO>`**。
+4. **AGY 原生 4 项补盲**：
+   - **存量基线锚定**：先读既有实现再改，优先复用现有工具、设计系统与依赖，不随意造轮子或加新包。
+   - **显式 Non-Goals（禁止改动半径）**：明确哪些相邻模块、接口或数据结构本次不能动，防止范围蔓延。
+   - **关键边界与失败模式**：只补真正会导致 Bug 或返工的异常与边界场景。
+   - **可执行验收标准**：写明具体的验证命令（如 `pytest`、`npm test`、`go test`、构建/类型检查）或浏览器实测动作。
+5. **自然干练表达** — 写成高密度的工程简报，不套用“角色→背景→步骤→自检清单”八股模板。
 
-**Interactive Decision Gate (`ask_question`)**:
-- Identify **only** genuine product or architectural forks that cannot be inferred from the codebase and materially change the implementation (maximum **1–3 questions**).
-- If such forks exist, ask them in **one single `ask_question` call**, putting the best default first prefixed with `(Recommended)`.
-- If every constraint is already clear from the request + repo grounding, **skip `ask_question` completely**.
+**交互式决策门控（`ask_question`）**：
+- 仅提炼**无法从代码库推断、且会实质改变实现方向**的关键产品或架构分歧（最多 **1–3 个问题**）。
+- 若存在此类分歧，通过 **单次 `ask_question` 调用**一轮拍板，并把推荐选项放在首位且加上 `(Recommended)` 前缀。
+- 若结合仓库勘察后所有关键决策均已清晰，**直接跳过 `ask_question`**。
 
-### Stage 3: Executable Prompt Artifact (Confirm Before Editing)
-Write the compiled prompt to `<Artifact Directory Path>/compiled_prompt.md` using `write_file` with:
+### 阶段 3：输出可确认的执行规格 Artifact（先确认，再改代码）
+使用 `write_file` 将编译后的执行指令写入 `<Artifact Directory Path>/compiled_prompt.md`，参数设置为：
 - `Overwrite: true`
-- `ArtifactMetadata`:
+- `ArtifactMetadata`：
   - `UserFacing: true`
-  - `RequestFeedback: true` *(renders the native **Proceed** button so the user can approve or adjust before edits begin)*
-  - `Summary`: Concise 1–2 line summary of the grounded task scope and verification plan.
+  - `RequestFeedback: true` *（触发 AGY 原生 **Proceed** 按钮，让用户在改动代码前审阅或微调）*
+  - `Summary`：1–2 句话概括实景化后的任务范围与验收计划。
 
-**Artifact authoring rules**:
-- Start directly with the task brief — concise, structured naturally by content (no rigid `角色→背景→任务→自检` boilerplate).
-- Embed verified workspace file paths, reuse targets, Non-Goals, and exact verification commands.
-- Keep length strictly proportional to task complexity.
+**Artifact 撰写要求**：
+- 开门见山直写执行规格，按内容自然分段，不套固定八股结构。
+- 嵌入已核验的真实文件路径、复用目标、显式 Non-Goals 及确切验收命令。
+- 篇幅严格与任务复杂度成正比，绝不堆砌废话。
 
-In your chat message after writing the artifact:
-- Do **not** re-summarize or duplicate the artifact body.
-- Point the user to the artifact and ask them to click **Proceed** (or share any tweaks) to start implementation.
-- **Stop and wait** — do not modify project code until the user confirms.
+写入 Artifact 后的对话回复规范：
+- **不要**在聊天正文中重复复述 Artifact 的完整内容。
+- 简短引导用户查看 Artifact，点击 **Proceed**（或提出微调意见）即可开始实施。
+- **停下来等待确认**——在用户确认前绝不修改项目代码。
 
-### Stage 4: Execute to Verification
-Once the user clicks **Proceed** (or replies with edits/approval):
-- Treat the confirmed `compiled_prompt.md` (plus any user adjustments) as the authoritative specification.
-- Execute the implementation faithfully within the stated Non-Goals and finish by running the exact verification criteria defined in the brief.
+### 阶段 4：确认后闭环落地与验收
+用户点击 **Proceed**（或回复确认/修改意见）后：
+- 将确认后的 `compiled_prompt.md`（叠加用户的补充调整）作为本次任务的唯一权威规格。
+- 严格在约定的 Non-Goals 边界内完成实现，并在收尾时逐项跑通规格中写明的验收命令。

@@ -1,32 +1,31 @@
 ---
 name: prompt
 description: >-
-  Rewrite a rough prompt draft into a clear, blind-spot-filled, copy-ready prompt
-  without executing the underlying task. Use when the user invokes /prompt or asks
-  to optimize, polish, or refine a prompt to copy elsewhere or send to another model/session.
+  将粗糙的提示词草稿改写为清晰、补盲完整、可直接复制的高质量提示词，且绝不执行其中的任务。
+  当用户输入 /prompt，或明确要求优化、润色、改写提示词以便复制到其他地方或发给其他模型/会话时使用。
 ---
 
-# Pure Prompt Compiler (`/prompt`)
+# 纯净提示词编译器（`/prompt`）
 
-Compile the user's raw draft into a directly copyable, high-signal prompt **without executing the task described in the draft**.
+将用户的原始草稿编译为可直接复制使用的高质量提示词，**且绝不执行草稿中的任务本身**。
 
-## Procedure
+## 执行步骤
 
-1. **Extract the draft cleanly**:
-   - Isolate the user's raw draft text (strip `/prompt` and any outer request framing such as "帮我优化这段提示词").
-   - Note any explicit meta-constraints the user specified (e.g., target model/platform, language preference, or an explicitly `@`-referenced file whose contents should be polished or inspected).
-   - If the user invoked `/prompt` with no draft text at all, briefly ask them to paste the raw idea or prompt they want compiled.
+1. **干净提取草稿**：
+   - 从用户消息中剥离 `/prompt` 及外层指令语（例如“帮我优化一下这段提示词：”），提取纯粹的原始草稿。
+   - 记录用户显式给出的附加约束（例如目标模型/平台、期望语言，或通过 `@` 显式引用的待润色/参考文件路径）。
+   - 如果用户只输入了 `/prompt` 而没有附带草稿内容，简短提示其粘贴需要优化的原始想法或提示词即可。
 
-2. **Delegate to the isolated `prompt-polisher` subagent**:
-   - Call `invoke_subagent` with:
-     - `TypeName`: `"prompt-polisher"`
-     - `Role`: `"Prompt Compiler"`
-     - `Model`: `"inherit"`
-     - `Prompt`: Pass ONLY the raw draft, any explicit user constraints, and (if explicitly referenced by the user) the exact absolute path of the file to read. Do **not** dump unrelated conversation history into the prompt so the subagent operates with a clean context.
-   - Wait for `prompt-polisher` to return the compiled prompt.
-   - *(Fallback)*: If `prompt-polisher` is unavailable in the current environment, perform the rewrite directly following the exact same blind-spot-filling principles and hard output contract below.
+2. **委托给隔离只读子代理 `prompt-polisher`**：
+   - 调用 `invoke_subagent`，参数如下：
+     - `TypeName`：`"prompt-polisher"`
+     - `Role`：`"Prompt Compiler"`
+     - `Model`：`"inherit"`
+     - `Prompt`：仅传入原始草稿、用户显式附加约束，以及（仅当用户显式 `@` 引用时）需要只读查看的文件绝对路径。**不要**把当前主对话中无关的聊天历史塞进去，确保子代理在干净无污染的上下文中改写。
+   - 等待 `prompt-polisher` 返回结果。
+   - *（兜底策略）*：如果当前运行环境无法调用 `prompt-polisher` 子代理，则由当前会话直接严格遵循同等补盲原则与下方硬性输出契约完成改写。
 
-3. **Relay with the Hard Output Contract**:
-   - Output the compiled prompt **directly starting on line 1** so the user can copy it in one click.
-   - **Zero preamble / zero wrapper**: No "以下是优化后的版本：", no `## 优化结果` title, no outer ` ``` ` fence wrapping the whole output, and no trailing commentary.
-   - **Never execute** the task inside the draft during this turn. Only execute if the user explicitly asks to run it in a subsequent turn.
+3. **按硬性输出契约原样透传**：
+   - 将 `prompt-polisher` 返回的编译结果**从第一行直接输出**，让用户一键即可复制。
+   - **零前缀 / 零包装**：不加“好的，这是优化后的版本：”、不加 `## 优化结果` 标题、不用外层 ` ``` ` 包裹全文、不加多余尾注。
+   - **本轮绝不执行**草稿中的实际任务；仅当用户在后续轮次明确要求“按这个执行”时再进入执行。
