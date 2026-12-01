@@ -1,0 +1,13 @@
+{
+  "name": "agy-prompt-compiler",
+  "displayName": "AGY Prompt Compiler",
+  "version": "1.0.0",
+  "author": "arrake",
+  "description": "Context-aware prompt compiler plugin for Antigravity (AGY): polish rough drafts into copy-ready prompts (/prompt) or ground vague workspace tasks in real repo context before execution (/prompt-run).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/prompt 帮我写一个 Python 脚本，抓取指定网页的文章正文并清洗保存为 Markdown",
+    "/prompt-run 把现有的核心表单拆成多步向导，支持草稿保存和实时校验",
+    "优化这段提示词（只改写不执行）：帮我分析线上服务偶发超时和内存上涨的原因"
+  ]
+}
