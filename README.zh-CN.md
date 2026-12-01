@@ -56,17 +56,17 @@
 
 ```bash
 # macOS / Linux
-git clone https://github.com/<your-username>/agy-prompt-compiler.git ~/.gemini/config/plugins/agy-prompt-compiler
+git clone https://github.com/arrake0101/prompt-polisher.git ~/.gemini/config/plugins/agy-prompt-compiler
 
 # Windows (PowerShell)
-git clone https://github.com/<your-username>/agy-prompt-compiler.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-compiler"
+git clone https://github.com/arrake0101/prompt-polisher.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-compiler"
 ```
 
 或者在本地克隆后使用 `agy` CLI 安装：
 
 ```bash
-git clone https://github.com/<your-username>/agy-prompt-compiler.git
-agy plugin install ./agy-prompt-compiler
+git clone https://github.com/arrake0101/prompt-polisher.git
+agy plugin install ./prompt-polisher
 ```
 
 安装完成后插件会自动加载，在 AGY 左侧 **Skills & Customizations** 面板中可以看到 **AGY Prompt Compiler** 并随时一键启停。

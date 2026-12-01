@@ -56,17 +56,17 @@ Clone this repository into Antigravity's global plugins directory:
 
 ```bash
 # macOS / Linux
-git clone https://github.com/<your-username>/agy-prompt-compiler.git ~/.gemini/config/plugins/agy-prompt-compiler
+git clone https://github.com/arrake0101/prompt-polisher.git ~/.gemini/config/plugins/agy-prompt-compiler
 
 # Windows (PowerShell)
-git clone https://github.com/<your-username>/agy-prompt-compiler.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-compiler"
+git clone https://github.com/arrake0101/prompt-polisher.git "$env:USERPROFILE\.gemini\config\plugins\agy-prompt-compiler"
 ```
 
 Or clone anywhere and install via the Antigravity CLI:
 
 ```bash
-git clone https://github.com/<your-username>/agy-prompt-compiler.git
-agy plugin install ./agy-prompt-compiler
+git clone https://github.com/arrake0101/prompt-polisher.git
+agy plugin install ./prompt-polisher
 ```
 
 Once installed, **AGY Prompt Compiler** loads automatically and can be toggled on/off anytime from Antigravity's **Skills & Customizations** panel.

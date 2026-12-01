@@ -3,6 +3,8 @@
   "displayName": "AGY Prompt Compiler",
   "version": "1.0.0",
   "author": "arrake",
+  "homepage": "https://github.com/arrake0101/prompt-polisher",
+  "repository": "https://github.com/arrake0101/prompt-polisher",
   "description": "Context-aware prompt compiler plugin for Antigravity (AGY): polish rough drafts into copy-ready prompts (/prompt) or ground vague workspace tasks in real repo context before execution (/prompt-run).",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
